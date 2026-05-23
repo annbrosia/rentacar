@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: rentacar
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: no.reply.ana.rentacar@gmail.com
+    password: ${MAIL_PASSWORD:default} # SSDF [PS.2]: secret from env/secret store
+    properties:
+      "mail.smtp.auth": true
+      "mail.smtp.starttls.enable": true
+      "mail.smtp.starttls.required": true
+      "mail.smtp.ssl.trust": "*"
+  datasource:
+    url: jdbc:postgresql://localhost:5432/rentacar
+    username: rentacar
+    password: rentacarpass
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        auto_quote_keyword: true
+        types:
+          print:
+            banner: false
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+  liquibase:
+    enabled: true
+    change-log: /db/changelog-master.yml
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:default} # SSDF [PS.2]: secret from env/secret store
+    ttl-seconds: 900 # SSDF [PW.1]: short-lived access tokens
+  refresh:
+    cookie-name: refresh
+    ttl-days: 30 # SSDF [PW.1]: longer-lived but rotated
+  reset:
+    ttl-minutes: 60 # SSDF: [PW.1]: short TTL for one-time token
+    base-url: http://localhost:3000
+  mail:
+    from: no.reply.ana.rentacar@gmail.com

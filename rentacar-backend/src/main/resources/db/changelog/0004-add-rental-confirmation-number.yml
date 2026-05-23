@@ -1,0 +1,46 @@
+databaseChangeLog:
+  - changeSet:
+      id: rentals-add-confirmation-number-col
+      author: ana
+      changes:
+        - addColumn:
+            tableName: rentals
+            columns:
+              - column:
+                  name: confirmation_number
+                  type: varchar(40)
+                  constraints:
+                    nullable: true
+
+  - changeSet:
+      id: rentals-backfill-confirmation-number
+      author: ana
+      changes:
+        - sql:
+            splitStatements: false
+            endDelimiter: ";"
+            sql: |
+              UPDATE rentals r
+              SET confirmation_number =
+                  'RNT-' ||
+                  TO_CHAR(COALESCE(r.created_at, NOW()), 'YYYYMMDD') || '-' ||
+                  UPPER(SUBSTRING(REPLACE(r.id::text, '-', '') FROM 1 FOR 8))
+              WHERE r.confirmation_number IS NULL;
+
+  - changeSet:
+      id: rentals-confirmation-number-notnull-unique
+      author: ana
+      preConditions:
+        - onFail: HALT
+        - sqlCheck:
+            expectedResult: "0"
+            sql: "SELECT COUNT(*) FROM rentals WHERE confirmation_number IS NULL"
+      changes:
+        - addNotNullConstraint:
+            tableName: rentals
+            columnName: confirmation_number
+            columnDataType: varchar(40)
+        - addUniqueConstraint:
+            tableName: rentals
+            columnNames: confirmation_number
+            constraintName: uq_rentals_confirmation_number

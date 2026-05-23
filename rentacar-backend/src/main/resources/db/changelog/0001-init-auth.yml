@@ -1,0 +1,213 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0001-accounts
+      author: ana
+      changes:
+        # SSDF [PW.4]: Strong typing + NOT NULL to prevent inconsistent data
+        - createTable:
+            tableName: accounts
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_accounts
+                    nullable: false
+              - column:
+                  name: email
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: password_hash
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: full_name
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: enabled
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+        # SSDF [PO.3]: Enforce invariants at the DB level
+        - addUniqueConstraint:
+            tableName: accounts
+            columnNames: email
+            constraintName: uq_accounts_email
+      rollback:
+        - dropTable:
+            tableName: accounts
+            cascadeConstraints: true
+  - changeSet:
+      id: 0002-account-roles
+      author: ana
+      changes:
+        - createTable:
+            tableName: account_roles
+            columns:
+              - column:
+                  name: account_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: role
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+        # SSDF [PW.4]: Composite PK prevents duplicates
+        - addPrimaryKey:
+            tableName: account_roles
+            columnNames: account_id, role
+            constraintName: pk_account_roles
+        - addForeignKeyConstraint:
+            baseTableName: account_roles
+            baseColumnNames: account_id
+            referencedTableName: accounts
+            referencedColumnNames: id
+            onDelete: CASCADE
+            constraintName: fk_account_roles_account
+      rollback:
+        - dropTable:
+            tableName: account_roles
+            cascadeConstraints: true
+  - changeSet:
+      id: 0003-refresh-tokens
+      author: ana
+      changes:
+        - createTable:
+            tableName: refresh_tokens
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_refresh_tokens
+                    nullable: false
+              - column:
+                  name: account_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token_hash
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: revoked
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fingerprint
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        # SSDF [PS.3]: Uniqueness applies to HASH of token; raw token is never stored
+        - addUniqueConstraint:
+            tableName: refresh_tokens
+            columnNames: token_hash
+            constraintName: uq_refresh_tokens_token_hash
+        - createIndex:
+            tableName: refresh_tokens
+            indexName: idx_refresh_tokens_account_id
+            columns:
+              - column:
+                  name: account_id
+      rollback:
+        - dropTable:
+            tableName: refresh_tokens
+            cascadeConstraints: true
+
+  - changeSet:
+      id: ooo4-password-reset-tokens
+      author: ana
+      changes:
+        - createTable:
+            tableName: password_reset_tokens
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_password_reset_tokens
+                    nullable: false
+              - column:
+                  name: account_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: token_hash
+                  type: VARCHAR(128)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: expires_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: used
+                  type: BOOLEAN
+                  defaultValueBoolean: false
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        # SSDF [PW.1]: Single-use + TTL at app layer; DB ensures uniqueness of token hash
+        - addUniqueConstraint:
+            tableName: password_reset_tokens
+            columnNames: token_hash
+            constraintName: uq_password_reset_tokens_token_hash
+        - addForeignKeyConstraint:
+            baseTableName: password_reset_tokens
+            baseColumnNames: account_id
+            referencedTableName: accounts
+            referencedColumnNames: id
+            onDelete: CASCADE
+            constraintName: fk_password_reset_tokens_account
+        - createIndex:
+            tableName: password_reset_tokens
+            indexName: idx_password_reset_tokens_account_id
+            columns:
+              - column:
+                  name: account_id
+      rollback:
+        - dropTable:
+            tableName: password_reset_tokens
+            cascadeConstraints: true

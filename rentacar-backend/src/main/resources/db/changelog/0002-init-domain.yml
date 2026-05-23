@@ -1,0 +1,502 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0001-locations
+      author: ana
+      changes:
+        - createTable:
+            tableName: locations
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_locations
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: city
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: address_line
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: latitude
+                  type: DECIMAL(9,6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: longitude
+                  type: DECIMAL(9,6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: locations
+            indexName: idx_locations_city
+            columns:
+              - column:
+                  name: city
+        - createIndex:
+            tableName: locations
+            indexName: idx_locations_active
+            columns:
+              - column:
+                  name: active
+      rollback:
+        - dropTable:
+            tableName: locations
+            cascadeConstraints: true
+  - changeSet:
+      id: 0002-cars
+      author: ana
+      changes:
+        - createTable:
+            tableName: cars
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_cars
+                    nullable: false
+              - column:
+                  name: vin
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: plate
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: make
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: model
+                  type: VARCHAR(60)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: year
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: seats
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: transmission
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: fuel_type
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: daily_rental_price
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: vendor_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: current_location_id
+                  type: UUID
+              - column:
+                  name: image_url
+                  type: TEXT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: cars
+            baseColumnNames: vendor_id
+            referencedTableName: accounts
+            referencedColumnNames: id
+            constraintName: fk_cars_vendor
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseTableName: cars
+            baseColumnNames: current_location_id
+            referencedTableName: locations
+            referencedColumnNames: id
+            constraintName: fk_cars_location
+            onDelete: SET NULL
+        - createIndex:
+            tableName: cars
+            indexName: idx_cars_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: cars
+            indexName: idx_cars_location
+            columns:
+              - column:
+                  name: current_location_id
+      rollback:
+        - dropTable:
+            tableName: cars
+            cascadeConstraints: true
+  - changeSet:
+      id: 0003-insurances
+      author: ana
+      changes:
+        - createTable:
+            tableName: insurances
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_insurances
+                    nullable: false
+              - column:
+                  name: name
+                  type: VARCHAR(80)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: plan
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: price_per_day
+                  type: DECIMAL(12,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: insurances
+            indexName: idx_insurances_active
+            columns:
+              - column:
+                  name: active
+      rollback:
+        - dropTable:
+            tableName: insurances
+            cascadeConstraints: true
+  - changeSet:
+      id: 0004-insurance-features
+      author: ana
+      changes:
+        - createTable:
+            tableName: insurance_features
+            columns:
+              - column:
+                  name: insurance_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: feature_key
+                  type: VARCHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: label
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: type
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: value
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: insurance_features
+            baseColumnNames: insurance_id
+            referencedTableName: insurances
+            referencedColumnNames: id
+            constraintName: fk_insurance_features_insurance
+            onDelete: CASCADE
+        - addUniqueConstraint:
+            tableName: insurance_features
+            columnNames: insurance_id, feature_key
+            constraintName: uq_insurance_features_insurance_feature
+      rollback:
+        - dropTable:
+            tableName: insurance_features
+            cascadeConstraints: true
+  - changeSet:
+      id: 0005-rentals
+      author: ana
+      changes:
+        - createTable:
+            tableName: rentals
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_rentals
+                    nullable: false
+              - column:
+                  name: client_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: car_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pickup_location_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dropoff_location_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: pickup_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: dropoff_at
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(16)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: insurance_id
+                  type: UUID
+              - column:
+                  name: total_price
+                  type: DECIMAL(14,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: rentals
+            baseColumnNames: client_id
+            referencedTableName: accounts
+            referencedColumnNames: id
+            constraintName: fk_rentals_client
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseTableName: rentals
+            baseColumnNames: car_id
+            referencedTableName: cars
+            referencedColumnNames: id
+            constraintName: fk_rentals_car
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseTableName: rentals
+            baseColumnNames: pickup_location_id
+            referencedTableName: locations
+            referencedColumnNames: id
+            constraintName: fk_rentals_pickup_location
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseTableName: rentals
+            baseColumnNames: dropoff_location_id
+            referencedTableName: locations
+            referencedColumnNames: id
+            constraintName: fk_rentals_dropoff_location
+            onDelete: RESTRICT
+        - addForeignKeyConstraint:
+            baseTableName: rentals
+            baseColumnNames: insurance_id
+            referencedTableName: insurances
+            referencedColumnNames: id
+            constraintName: fk_rentals_insurance
+            onDelete: SET NULL
+        - createIndex:
+            tableName: rentals
+            indexName: idx_rentals_client
+            columns:
+              - column:
+                  name: client_id
+        - createIndex:
+            tableName: rentals
+            indexName: idx_rentals_car
+            columns:
+              - column:
+                  name: car_id
+        - createIndex:
+            tableName: rentals
+            indexName: idx_rentals_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: rentals
+            indexName: idx_rentals_pickup_at
+            columns:
+              - column:
+                  name: pickup_at
+      rollback:
+        - dropTable:
+            tableName: rentals
+            cascadeConstraints: true
+  - changeSet:
+      id: 0006-invoices
+      author: ana
+      changes:
+        - createTable:
+            tableName: invoices
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_invoices
+                    nullable: false
+              - column:
+                  name: number
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+                    unique: true
+              - column:
+                  name: rental_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+              - column:
+                  name: issue_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: due_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sub_total
+                  type: DECIMAL(14,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: tax_amount
+                  type: DECIMAL(14,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: total
+                  type: DECIMAL(14,2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: currency
+                  type: VARCHAR(3)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: VARCHAR(12)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: TIMESTAMP
+                  defaultValueComputed: CURRENT_TIMESTAMP
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: invoices
+            baseColumnNames: rental_id
+            referencedTableName: rentals
+            referencedColumnNames: id
+            constraintName: fk_invoices_rental
+            onDelete: RESTRICT
+        - addUniqueConstraint:
+            tableName: invoices
+            columnNames: rental_id
+            constraintName: uq_invoices_rental
+        - createIndex:
+            tableName: invoices
+            indexName: idx_invoices_status
+            columns:
+              - column:
+                  name: status
+        - createIndex:
+            tableName: invoices
+            indexName: idx_invoices_issue_date
+            columns:
+              - column:
+                  name: issue_date
+      rollback:
+        - dropTable:
+            tableName: invoices
+            cascadeConstraints: true

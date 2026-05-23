@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  rentacar-db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_DB: rentacar
+      POSTGRES_USER: rentacar
+      POSTGRES_PASSWORD: rentacarpass
+      POSTGRES_HOST: localhost
+    ports:
+      - '5432:5432'
+    volumes:
+      - rentacar-postgresql:/var/lib/postgresql/data
+    networks:
+      - rentacar-postgresql
+
+networks:
+  intranet:
+  rentacar-postgresql:
+    driver: bridge
+
+volumes:
+  rentacar-postgresql:
+    driver: local
